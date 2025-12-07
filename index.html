@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pooja Bhandari weather app NP02CS4A24OO38</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="card">
+        <div class="search">
+            <input id="search-text" type="text" placeholder="enter city name" spellcheck="false">
+            <button onclick="getInputValue()">Search</button>
+        </div>
+        <div class="weather">
+            <h1 class="temp"></h1>
+            <h2 class="city"></h2>
+            <div class="details">
+                <div class="col">
+                    <div>
+                        <p class="humidity"></p>
+                        <p>Humidity</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div>
+                        <p class="wind"></p>
+                        <p>Wind Speed</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <p class="pressure"></p>
+                    <p>Pressure</p>
+                </div>
+            </div>
+            <div>
+                <div id="weather-description"></div>
+                <img src="" id="weather-icon" alt="">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const apikey = "81dac0f12ea17c08cc6f280917dbfad4"; 
+        const apiurl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+        const city = "kathmandu";
+const searchbox = document.querySelector(".search input");
+const searchbtn = document.querySelector(".search button");
+const icon = document.getElementById("weather-icon")
+
+    async function checkweather(city) {
+        try {
+
+            const response = await fetch( `http://poojabhandari.infinityfreeapp.com/connection.php?q=${city}`);
+            // const response = await fetch(apiurl + city + `&appid=${apikey}`);
+                if (!response.ok) {
+                    throw new Error("City not found");
+                }
+        data = await response.json();
+        
+        // Save data to localStorage
+        localStorage.setItem(city, JSON.stringify(data));
+    {
+    }
+
+        console.log(data);
+        // Update the UI with the weather data
+        document.querySelector(".city_name").innerHTML = data['0']['city'];
+        document.querySelector("#temperature").innerHTML = Math.round(data['0']['temperature'])+'°C';
+        document.querySelector("#main_weather").innerHTML = data['0']['mainweather'];   
+        document.querySelector("#weather_discription").innerHTML = data['0']['descriptions'];
+
+        const iconCode = data['0']['icon'];
+        icon.src= `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+        // icon.alt = data.weather[0].description;
+
+        document.querySelector(".humidity p").innerHTML = data['0']['humidity'] + " %<br>Humidity";
+        document.querySelector(".wind p").innerHTML = data['0']['wind_speed'] + " m/s<br>Wind Speed";
+        document.querySelector(".pressure p").innerHTML = data['0']['pressure'] + " hPa<br>Pressure";
+        
+        } catch (error) {
+        
+        alert("Error: " + error.message);
+    }
+}
+
+        searchbtn.addEventListener("click", () => {
+            const city = searchbox.value.trim();
+            if (city) {
+                checkweather(city);
+            } else {
+                alert("Please enter a city name");
+            }
+        });
+checkweather(city);
+        async function getInputValue() {
+            const inputElement = document.getElementById("search-text");
+            const city = inputElement.value.trim();
+
+            if (!city) {
+                alert("Please enter a city name");
+                return;
+            }
+
+            try {
+                const response = await fetch(apiurl + city + `&appid=${apikey}`);
+                if (!response.ok) {
+                    throw new Error(`City not found: ${city}`);
+                }
+
+                const data = await response.json();
+                
+                document.querySelector(".temp").textContent = `${data.main.temp}°C`;
+                document.querySelector(".city").textContent = data.name;
+                document.querySelector(".humidity").textContent = `${data.main.humidity}%`;
+                document.querySelector(".wind").textContent = `${data.wind.speed} m/s`;
+                document.querySelector(".pressure").textContent = `${data.main.pressure}`;
+                document.getElementById("weather-description").textContent = data.weather[0].description;
+                document.getElementById("weather-icon").src = `http://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+            } catch (error) {
+                
+                alert(`Error: ${error.message}`);
+            }
+        }
+
+        getInputValue("kathmandu");
+
+    </script>
+</body>
+</html>
